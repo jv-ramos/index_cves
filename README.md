@@ -37,6 +37,6 @@ Como usar
 # seguido do nome do arquivo de saída (opcional)
 # ./index_cve_table.sh "<CVE(s)>" <nome_do_arquivo.csv>
 
-./index_cve_table.sh "CVE-2011-2523,CVE-2010-2075" test_merge3.csv
+./index_cve_table.sh "CVE-2011-2523,CVE-2010-2075" cve_epss_table.csv
 ```
 Note que o uso de aspas só é necessário quando se busca multiplas CVEs
