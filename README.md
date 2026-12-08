@@ -35,7 +35,7 @@ Como usar
 # execute-o chamando seu nome no terminal
 # seguido da(s) CVE(s) que desejar
 # seguido do nome do arquivo de saída (opcional)
-# ./index_cve_table.sh "<CVE(s)>" <nome_do_arquivo.csv
+# ./index_cve_table.sh "<CVE(s)>" <nome_do_arquivo.csv>
 
 ./index_cve_table.sh "CVE-2011-2523,CVE-2010-2075" test_merge3.csv
 ```
