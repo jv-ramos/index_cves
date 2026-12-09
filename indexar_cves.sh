@@ -18,24 +18,29 @@ if [ "$RESULTADOS" -gt "$TOTAL" ]; then
 fi
 
 {
-  echo 'cve,epss,percentile,version,baseScore,exploitabilityScore,impactScore,date'
+  echo 'cve,epss,percentile,version,baseScore,exploitabilityScore,impactScore,vendor,product,date'
   jq -r -n --slurpfile epss "$TMP/epss.json" --slurpfile nvd "$TMP/nvd.json" '
     ( [ $nvd[0].vulnerabilities[]?.cve
-        | . as $c
-        | (($c.metrics.cvssMetricV31 // $c.metrics.cvssMetricV30 // $c.metrics.cvssMetricV2 // [])[0]) as $m
-        | { key: $c.id,
-            value: {
-              version: $m.cvssData.version,
-              baseScore: $m.cvssData.baseScore,
-              exploitabilityScore: $m.exploitabilityScore,
-              impactScore: $m.impactScore
-            } }
-      ] | from_entries ) as $n
-    | $epss[0].data[]
+    | . as $c
+    | (($c.metrics.cvssMetricV31 // $c.metrics.cvssMetricV30 // $c.metrics.cvssMetricV2 // [])[0]) as $m
+    | ($c.affected[0].affectedData[0] // {}) as $a
+    | ([ $c.configurations[]?.nodes[]?.cpeMatch[]?
+         | select(.vulnerable == true)
+         | .criteria | split(":") ] | .[0]) as $cpe
+    | { key: $c.id,
+        value: {
+          version: $m.cvssData.version,
+          baseScore: $m.cvssData.baseScore,
+          exploitabilityScore: $m.exploitabilityScore,
+          impactScore: $m.impactScore,
+          vendor:  (($a.vendor  | select(. != null and . != "" and . != "n/a")) // $cpe[3]),
+          product: (($a.product | select(. != null and . != "" and . != "n/a")) // $cpe[4])
+        } }
+  ] | from_entries ) as $n    | $epss[0].data[]
     | . as $e
     | ($n[$e.cve] // {}) as $v
     | [ $e.cve, ($e.epss|tonumber), ($e.percentile|tonumber),
-        $v.version, $v.baseScore, $v.exploitabilityScore, $v.impactScore,
+        $v.version, $v.baseScore, $v.exploitabilityScore, $v.impactScore,$v.vendor, $v.product,
         $e.date ]
     | @csv'
 } > "$ARQUIVO"
